@@ -1,0 +1,327 @@
+﻿================================================================================
+ECHOKRAUT CHANGELOG
+v0.20.0.0
+================================================================================
+
+
+==============================================================================
+GROSSE NEUERUNGEN
+==============================================================================
+
+[Stimmen] Optional: NPCs sprechen mit ihrer eigenen Spielstimme (EchokrauTTS)
+  Fuer NPCs, die irgendwo im Spiel vertont sind, kann EchokrauTTS jetzt deren
+  vertonte Zeilen aus DEINER EIGENEN FFXIV-Installation als Stimmreferenz nutzen -
+  nur fuer denselben NPC, nie fuer einen "aehnlichen". Standardmaessig aus; das
+  Stimmenpaket bleibt Standard und spricht fuer jeden NPC ohne vertonte Zeile.
+
+  - Einstellungen -> Backend -> "Spielstimme als Referenz". Beim Einschalten
+    erscheint ein kurzer Hinweis, den du bestaetigen musst. Die Aufnahmen werden
+    nur im Arbeitsspeicher dekodiert und nie auf die Festplatte geschrieben.
+  - Nur mit deiner eigenen, privaten EchokrauTTS-Instanz verwenden - nicht mit
+    Servern anderer Personen oder geteilten/oeffentlichen Servern. Erzeugte
+    Ausgabe nicht veroeffentlichen, streamen, aufnehmen oder weitergeben.
+  - "Index fuer alle vertonten NPCs aufbauen" waehlt einmalig die besten Clips fuer
+    jeden vertonten Sprecher im Spiel - auch fuer NPCs, die du noch nie getroffen
+    hast. Der Lauf zeigt die Restzeit, laesst sich abbrechen und setzt beim
+    naechsten Mal dort fort; nach einem Spielpatch werden nur geaenderte Sprecher
+    neu bewertet (die Einstellungen sagen, wie viele). "Beste Clips mit Whisper
+    pruefen" ist gruendlicher, ohne geht es deutlich schneller.
+  - Ohne Index kommt ein NPC mit "Aktuellen NPC beim Gespraechsstart bewerten"
+    auch nebenbei dazu: Schon seine erste Zeile wartet kurz (hoechstens 4
+    Sekunden) auf eine schnelle Auswahl und spricht dann mit der Spielstimme.
+  - Hat ein Charakter im Laufe der Story den Synchronsprecher gewechselt (z. B.
+    Y'shtola ab 6.1), spricht er mit der Stimme, die zu der Quest passt, die du
+    gerade spielst - auch beim Nachspielen im New Game+.
+  - "Charakter bearbeiten" in der Sprachaufnahmen-Verwaltung: Feld "Spielstimme"
+    fuer Sonderfaelle ("-" = keine Spielstimme fuer diesen NPC).
+  - Mit Spielstimme erzeugte Zeilen bleiben auf deinem PC: Sie fehlen in
+    .ekpack-Exporten und Google-Drive-Uploads und sind in der
+    Sprachaufnahmen-Verwaltung mit "[Spielstimme]" markiert. Beim Abschalten
+    bietet Echokraut an, sie zu loeschen.
+  - Braucht EchokrauTTS mit einer passenden Engine (nicht AllTalk, nicht MOSS auf
+    PyTorch); sonst steht das in den Einstellungen und das Stimmenpaket spricht.
+
+[Stimmen] Neue EchokrauTTS-Engine: OmniVoice
+  Die bisher am besten klingende EchokrauTTS-Engine: sehr nah an der
+  Referenzstimme, und sie verschluckt kaum ein Wort. Sie steht jetzt ganz oben
+  in der Engine-Liste.
+
+  - Einstellungen -> Backend -> EchokrauTTS -> TTS-Engine: "OmniVoice".
+  - Braucht eine NVIDIA-Grafikkarte mit etwa 4 GB freiem VRAM neben dem Spiel.
+    Die Sprache beginnt, sobald die ganze Zeile erzeugt ist (kein Streaming).
+  - "OmniVoice: Diffusionsschritte": 16 ist empfohlen (etwa 2 s bis die Zeile
+    beginnt, auf einer schnellen Karte); 8 ist etwa doppelt so schnell, kann bei
+    kurzen Zeilen aber Woerter verschlucken; 32 ist am langsamsten und nur
+    minimal besser. Eine Aenderung startet die Engine neu, es wird nichts erneut
+    heruntergeladen. Unter der Auswahl steht, mit welchem Wert die laufende
+    Engine tatsaechlich arbeitet.
+  - Eigene Stimmproben ohne Transkript werden bei der ersten Nutzung
+    automatisch transkribiert.
+
+[Stimmen] Neue EchokrauTTS-Engines: Qwen 0.6B und Qwen 1.7B
+  Zwei neue Stimm-Engines, die sehr nah an die Referenzstimmen herankommen;
+  das erste Wort ist nach etwa einer Drittelsekunde zu hoeren.
+
+  - Einstellungen -> Backend -> EchokrauTTS -> TTS-Engine: "Qwen 0.6B" (rund 4 GB
+    freier Grafikspeicher neben dem Spiel) oder "Qwen 1.7B" (klingt besser, rund
+    5 GB).
+  - Braucht eine NVIDIA-Grafikkarte; AMD mit ROCm ist experimentell. Ohne
+    passende Karte bricht die Installation mit einer klaren Meldung ab, statt
+    herunterzuladen.
+  - Qwen haelt die Grafikkarte beim Sprechen voll beschaeftigt - ruckelt das
+    Spiel, zurueck auf XTTS wechseln.
+  - Option unter der Engine-Liste: "ruhigere Betonung".
+
+[Stimmen] Neue EchokrauTTS-Engine: Pocket TTS
+  Eine Stimm-Engine, die auf dem Prozessor laeuft - die Grafikkarte bleibt also
+  beim Spiel - und deutlich besser klingt als MOSS.
+
+  - Einstellungen -> Backend -> EchokrauTTS -> TTS-Engine: "Pocket TTS".
+  - Ein Modell je Sprache: Deutsch, Franzoesisch, Italienisch, Spanisch,
+    Portugiesisch und Englisch. Japanisch gibt es nicht: mit japanischem
+    Spielclient ist der Eintrag ausgegraut ("in dieser Spielsprache nicht
+    verfuegbar").
+  - "Pocket TTS: Modellgroesse": 24 Layer (Standard, besserer Klang) oder 6 Layer
+    (etwa doppelt so schnell, klingt etwas schlechter). Deutsch, Italienisch,
+    Spanisch und Portugiesisch gibt es in beiden Groessen; Franzoesisch nur mit
+    24 Layern, Englisch nur mit 6.
+  - "Pocket TTS: Dekodierschritte": 4 ist empfohlen; 1 ist etwas schneller, kann
+    aber gelegentlich hallen (nur bei 24 Layern), 8 ist langsamer. Jede
+    Modellgroesse merkt sich ihre eigene Einstellung.
+
+[Stimmen] Die neuen Engines brauchen ein EchokrauTTS-Update
+  Neue Installationen bekommen gleich das aktuelle EchokrauTTS. Eine bestehende
+  lokale Installation bietet das Update unter Einstellungen -> Backend -> "Nach
+  Updates suchen" an; bis dahin stehen die neuen Engines als "(ab
+  Wrapper-Version ...)" in der Liste und lassen sich nicht waehlen.
+
+[Stimmen] Die Engine-Liste vergleicht die Engines
+  Jeder Eintrag in der EchokrauTTS-Engine-Liste sagt jetzt, wie gut die Engine
+  klingt und was sie braucht, z. B. "Qwen 1.7B (Qualitaet 5/5, GPU ~5 GB, hohe
+  Last)" oder "Pocket TTS (Qualitaet 3/5, CPU, 4 Kerne)". Die Liste ist von der
+  besten zur einfachsten sortiert. Die Noten stammen aus Hoertests mit deutschen
+  Stimmen.
+
+[Installation] EchokrauTTS installiert nur noch die genutzte Engine
+  Die lokale Installation lud bisher alle Engines und alle Modelle (rund 18 GB).
+  Jetzt kommt nur die gewaehlte Engine (und bei F5 nur deine Sprache) - rund
+  8 GB fuer eine Engine. Ein Engine-Wechsel laedt die neue beim naechsten Start
+  nach, das dauert einmalig ein paar Minuten. Modelle nicht mehr genutzter
+  Engines bleiben in <Installationsordner>/echokrautts/models, bis du sie selbst
+  loeschst.
+
+[Stimmen] Eigene Erzaehlerstimme waehlen
+  Erzaehltext und Systemmeldungen (die Zeilen, die niemand spricht) koennen
+  jetzt jede Stimme nutzen.
+
+  - Reiter "Stimmen" -> "Konfigurieren" bei einer Stimme -> "Als Erzaehlerstimme
+    verwenden".
+  - Die aktuelle Erzaehlerstimme ist in der Liste mit "(Erzaehler)" markiert.
+  - Haken weg = zurueck zur Narrator.wav des Stimmpakets, falls es eine hat.
+    Das passiert auch von allein, wenn die gewaehlte Stimme abgeschaltet wird.
+    Das aktuelle Stimmpaket hat keine Narrator.wav: Dort behaelt der Erzaehler
+    die zuletzt benutzte Stimme - waehle eine andere Erzaehlerstimme, um sie zu
+    wechseln.
+  - Die Wahl greift bei der naechsten erzaehlten Zeile; bereits erzeugte Audios
+    bleiben, bis sie geloescht oder neu erzeugt werden.
+
+==============================================================================
+VERBESSERUNGEN
+==============================================================================
+
+[Stimmen] Wiederholte Zeilen kommen sofort
+  Mit EchokrauTTS wird eine Zeile, die innerhalb weniger Minuten erneut
+  angefragt wird, aus einem kurzlebigen Zwischenspeicher beantwortet, statt neu
+  erzeugt zu werden. "Erzeugen" und "Neu erzeugen" in der
+  Sprachaufnahmen-Verwaltung umgehen ihn und liefern immer eine frische
+  Aufnahme.
+
+[Backend] EchokrauTTS zeigt nur die Optionen der gewaehlten Engine
+  Der FP16-Haken (XTTS), die Qwen-Option, Modellgroesse und Dekodierschritte
+  von Pocket TTS und die Diffusionsschritte von OmniVoice erscheinen jetzt nur,
+  solange ihre Engine gewaehlt ist - in den Backend-Einstellungen und in der
+  Ersteinrichtung.
+
+[Backend] Die EchokrauTTS-Version steht in einer eigenen Zeile
+  Installierte und neueste EchokrauTTS-Version stehen jetzt in einer eigenen
+  Zeile unter dem Installieren-Knopf, statt neben den Knoepfen abgeschnitten
+  zu werden, in den Backend-Einstellungen und in der Ersteinrichtung.
+
+[Backend] Die Backend-Einstellungen sagen, warum EchokrauTTS nicht startet
+  Beendet sich das lokale EchokrauTTS, bevor es bereit ist, steht der Grund
+  jetzt rot unter dem Installationspfad (z. B. "Port ist schon belegt"), statt
+  dass der Knopf stumm von "Starting..." auf "Start" zurueckspringt.
+
+[Backend] Wechsel weg von "Lokale TTS" beendet die lokale Engine
+  Wer in den Backend-Einstellungen "Remote-Server" oder "Nur Audiodateien"
+  waehlt, beendet jetzt zuerst die lokale EchokrauTTS-/AllTalk-Instanz - sie
+  belegt danach keinen Grafikspeicher und kein Konsolenfenster mehr im
+  Hintergrund.
+
+[Dialog] Optional: Saetze, die ueber zwei Textfenster gehen, werden am Stueck gelesen
+  Endet ein Textfenster mitten im Satz, liest die Stimme den Rest des Satzes
+  (aus dem naechsten Fenster des Spiels) gleich mit, statt mitten im Satz
+  abzubrechen; das naechste Fenster beginnt danach. Das gilt auch fuer lange
+  Zeilen, die das Spiel auf mehrere Fenster verteilt, und eine Pause ("...")
+  mitten im Satz schneidet ihn nicht mehr ab. Ein Fenster, das nur noch das
+  schon gelesene Satzende enthaelt, wird uebersprungen (bei automatischem
+  Weiterblaettern). Standardmaessig aus:
+  Einstellungen -> Allgemein -> "Ueber Textfenster geteilte Saetze zusammenfuehren".
+
+[Community] Zeilen ueber mehrere Textfenster werden gekennzeichnet
+  Ist "Hilf mit, die Gemeinschafts-Dialogdatenbank zu vervollstaendigen" an,
+  werden lange Zeilen, die das Spiel auf mehrere Textfenster verteilt, jetzt
+  als solche markiert. Sonst aendert sich nichts daran, was geteilt wird.
+
+[Hilfe] Selbsttest: im Spiel pruefen, ob alles funktioniert
+  "/ektest" prueft deine Einrichtung in wenigen Sekunden, ohne Questfortschritt:
+  Charakter, Spieldaten, Datenbank, Verbindung zur Sprach-Engine, Stimmen, einen
+  erzeugten und abgespielten Testsatz und - falls eingeschaltet - das
+  Zusammenfuehren geteilter Saetze und die Spielstimmen. Das Ergebnis steht im
+  Chat und als Berichtsdatei; "/ektest all" ergaenzt drei Schritte, in denen du
+  einen NPC ansprichst, auf eine Sprechblase wartest und in /sagen schreibst.
+  Dieselben Schritte gibt es auch im Selbsttest-Fenster von Dalamud. Der Testsatz
+  wird nicht gespeichert und hinterlaesst keine Eintraege.
+
+[Sprachaufnahmen-Verwaltung] Live-Dialog hat Vorrang beim Generieren im Stapel
+  "Alle nicht gespeicherten generieren" laesst den NPC, mit dem du sprichst,
+  nicht mehr warten: Es pausiert, solange eine Zeile erzeugt oder abgespielt
+  wird, und macht kurz danach weiter. Mit EchokrauTTS uebernimmt eine Zeile, die
+  waehrend eines Clips kommt, sofort die Engine; der unterbrochene Clip wird
+  danach neu erzeugt und nie abgeschnitten gespeichert. Die Statusleiste zeigt
+  solange "pausiert fuer Live-Dialog".
+
+[Stimmen] Die Stimmenliste scrollt am Stueck
+  Der Stimmen-Tab zeigt alle Stimmen in einer Liste, durch die du mit dem
+  Mausrad oder der Scrollleiste scrollst - keine Seiten mehr. Sie oeffnet
+  schneller und bleibt auch bei vielen Stimmen fluessig. Die Zeile unter der
+  Maus ist hervorgehoben, so siehst du immer, welche Stimme du bearbeitest. Der
+  Lautstaerke-Regler zeigt den gespeicherten Wert jetzt genau (0.29 ist 29,
+  nicht mehr 28).
+
+[Oberflaeche] Alle langen Listen scrollen am Stueck, ein Klick zeigt den ganzen Text
+  Phonetik, Logs, der Voice Clip Manager und sein Clip-Fenster funktionieren
+  jetzt wie die Stimmenliste: eine Liste, durch die du mit dem Mausrad oder der
+  Scrollleiste scrollst, keine Seiten mehr, und sie bleiben auch bei tausenden
+  Eintraegen fluessig.
+
+  - Logs und Clip-Texte brauchen je eine Zeile; ein Klick auf einen
+    Log-Eintrag oder einen Clip-Text zeigt die ganze Zeile in einem eigenen
+    kleinen Fenster.
+  - Logs: die Filter-Haekchen stehen immer sichtbar ueber der Liste, und
+    "Immer nach unten springen" haelt den neuesten Eintrag im Blick.
+  - Voice Clip Manager: alle Charaktere in einer Liste; sie laedt im
+    Hintergrund, das Spiel ruckelt beim Fuellen nicht mehr, und sie
+    aktualisiert sich auch nach Schliessen und erneutem Oeffnen weiter.
+  - Clip-Fenster: Abspielen und Generieren sind ausgegraut und tun nichts,
+    solange sie nicht verfuegbar sind (vorher sahen sie nur gedimmt aus).
+
+==============================================================================
+FEHLERBEHEBUNGEN
+==============================================================================
+
+[Audio] Kein Spielabsturz mehr bei 3D-Sprachzeilen
+  Mit eingeschaltetem 3D-Audio konnte eine vorgelesene Chatzeile (und andere
+  3D-Zeilen) das Spiel sofort beenden.
+
+[UI] Seltener Abstuerze, wenn Echokraut mit offenem Fenster neu laedt
+  Wurde das Plugin neu geladen oder aktualisiert, waehrend zum Beispiel das
+  Konfigurationsfenster offen war, konnte das Spiel ein paar Sekunden spaeter
+  abstuerzen. Echokraut wartet jetzt, bis seine Fenster wirklich zu sind, bevor
+  es sich entlaedt, soweit das Spiel es zulaesst.
+
+[Plugin] Echokraut laedt auch nach vielen Plugin-Neuladungen
+  Nach vielen Neuladungen in einer Spielsitzung konnte das Plugin gar nicht
+  mehr laden. Jetzt laedt es, und nur der betroffene Teil bleibt aus
+  (vertonte Zeilen oder Sprechblasen erkennen); die Selbsttest-Pruefung
+  "Spiel-Hooks" nennt ihn, ein Neustart des Spiels behebt es.
+
+[Dialog] Lippenbewegung am sichtbaren NPC, passend zum Audio
+  In vielen Questszenen bewegte der NPC beim Sprechen den Mund nicht. Der Mund
+  bewegt sich jetzt am NPC, den du siehst, und folgt dem Audio statt einer aus
+  dem Text geschaetzten Laenge: er setzt ein, wenn die Stimme hoerbar wird,
+  pausiert mit ihr und hoert mit ihr auf, auch bei langen Zeilen. Die kurze
+  Mundbewegung, die das Spiel selbst beim Oeffnen einer Dialogbox macht, wartet,
+  bis die Stimme einsetzt; Zeilen, die Echokraut nicht vertont, behalten sie.
+  Das gilt auch fuer Kampfdialoge und Sprechblasen, und eine neue Zeile
+  desselben NPCs haelt den Mund der noch laufenden Zeile nicht mehr an.
+
+[Dialog] Klicks in einem Echokraut-Fenster springen nicht mehr im Dialog weiter
+  Klicks in Konfiguration, Spieldaten-Werkzeuge, Sprachaufnahmen-Verwaltung und
+  den beiden Bearbeiten-Fenstern kamen bis zur Dialogbox durch und haben sie
+  weitergeschaltet - jetzt bei jeder HUD-Groesse behoben, auch fuer die Fenster
+  "Stimme konfigurieren" und "Charakter bearbeiten".
+
+[Dialog] Das Stimmen-Auswahlfeld im Dialog folgt Aenderungen
+  Neu hinzugefuegte oder entfernte Stimmen erschienen erst nach einem Neustart,
+  und eine in der Sprachaufnahmen-Verwaltung geaenderte NPC-Stimme wurde weiter
+  mit dem alten Wert angezeigt. Beides wird jetzt uebernommen, und die dem NPC
+  tatsaechlich zugewiesene Stimme steht immer zur Auswahl - auch wenn der
+  Rassen-/Geschlechterfilter sie sonst ausblenden wuerde.
+
+[Audio] Keine Fehltoene mehr, waehrend die GPU generiert
+  Wenn die Engine langsamer erzeugt als abgespielt wird (XTTS auf einer mittleren
+  GPU), stotterte sich die Wiedergabe durch die Zeile. Echokraut wartet in dem
+  Fall jetzt die ganze Zeile ab und spielt sie in einem Stueck. Schnelle
+  Systeme sind nicht betroffen und starten weiterhin frueh.
+
+[Installation] Lokale EchokrauTTS-Installation funktioniert unter Linux
+  Unter Linux (XIVLauncher) brachen lokale Installation und Start nach
+  Sekundenbruchteilen ab. Jetzt installiert und startet sie, zeigt ihren
+  Fortschritt und beendet den Server beim Stoppen oder Schliessen des Spiels.
+  Die alte AllTalk-Installation gibt es unter Linux nicht; sie sagt das jetzt
+  deutlich, statt still zu scheitern.
+
+[Installation] EchokrauTTS installiert und startet zuverlaessiger
+  - Unter Windows ohne Entwicklermodus bricht die Installation mit der
+    XTTS-Engine nicht mehr mit "Dem Client fehlt ein erforderliches Recht"
+    ab (WinError 1314).
+  - Nach einer Neuinstallation bricht die XTTS-Engine nicht mehr direkt beim
+    Start ab ("No such file or directory ... config.json").
+  - Ein zweites Mal gestarteter Installer laesst den EchokrauTTS-Ordner nicht
+    mehr dauerhaft gesperrt zurueck ("Zugriff verweigert").
+
+[Backend] EchokrauTTS erholt sich nach einem GPU-Fehler selbst
+  Nach einem "CUDA error: device-side assert triggered" lief der lokale
+  EchokrauTTS-Server weiter, scheiterte aber an jeder folgenden Zeile. Er
+  startet sich jetzt selbst neu (bis zu 3-mal in 15 Minuten); Zeilen, die
+  waehrend des Neuladens anfallen, entfallen.
+
+[Backend] EchokrauTTS laesst sich in jedem Zustand stoppen
+  - Wurde das Plugin neu geladen oder die Engine gewechselt, waehrend
+    EchokrauTTS noch startete (z. B. ein Modell lud), konnte es bis zum
+    Spielende im Hintergrund weiterlaufen und den naechsten Start blockieren.
+    Jetzt wird es in jedem Zustand beendet, auch wenn eine fruehere Sitzung es
+    zurueckliess.
+  - Ein Klick auf Stopp waehrend "Starting..." hinterlaesst nicht mehr
+    "Failed: Object reference not set..." als Installationsstatus.
+
+[Backend] Engine- und Serverwechsel stoppen die richtige Engine
+  - Beim Wechsel zwischen AllTalk und EchokrauTTS lief die vorherige Engine
+    weiter und belegte weiter Grafikspeicher.
+  - Wer von einem lokalen auf ein entferntes EchokrauTTS umgestellt hat,
+    waehrend das lokale noch lief, schaltete den entfernten Server ab statt
+    den lokalen.
+
+[Sprachaufnahmen-Verwaltung] Nicht erzeugte Clips werden gemeldet
+  "Alle nicht gespeicherten generieren" zaehlte einen Clip ohne passende Stimme
+  als erledigt. Die Statusleiste endet jetzt mit einer Zusammenfassung, z. B.
+  "38 generiert - 5 ohne Stimme (Thancred, ...)", und sagt auch, wenn das
+  Backend nicht erreichbar war oder ein Charakter eingeloggt sein muss. Beim
+  Generieren eines einzelnen Clips steht der Grund ebenfalls dort.
+
+[UI] Listen sind nach dem erneuten Oeffnen eines Fensters wieder gefuellt
+  Nach dem Schliessen und erneuten Oeffnen des Einstellungsfensters blieben die
+  Listen unter "Stimmen" und "Phonetik" leer, bis man suchte, und die
+  Sprachaufnahmen-Verwaltung blieb leer, bis man einen Tab anklickte.
+
+[UI] Mehr Texte in der Spielsprache
+  Die Installationstexte der Ersteinrichtung, die rote Fehlerzeile im
+  Backend-Tab und die Tabs auf der Protokoll-Seite ("General", "Dialogue", ...)
+  waren in jeder Sprache englisch. Sie folgen jetzt der Spielsprache (Deutsch,
+  Franzoesisch, Japanisch).
+
+[Befehle] /echokraut oeffnet die Sprachaufnahmen-Verwaltung
+  /echokraut war nicht registriert, nur /ek oeffnete die
+  Sprachaufnahmen-Verwaltung. Jetzt oeffnen beide sie (waehrend der
+  Ersteinrichtung oeffnen beide die Einrichtung).

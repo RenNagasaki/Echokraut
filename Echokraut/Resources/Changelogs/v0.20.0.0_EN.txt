@@ -1,0 +1,300 @@
+﻿================================================================================
+ECHOKRAUT CHANGELOG
+v0.20.0.0
+================================================================================
+
+
+==============================================================================
+MAJOR NEW FEATURES
+==============================================================================
+
+[Voices] Optional: NPCs speak with their own game voice (EchokrauTTS)
+  For NPCs that are voiced somewhere in the game, EchokrauTTS can now use their
+  voiced lines from YOUR OWN FFXIV installation as the voice reference - the
+  same NPC only, never a "similar" one. Off by default; the voice pack stays the
+  default and is used for every NPC without a voiced line.
+
+  - Settings -> Backend -> "Game voice reference". Switching it on shows a short
+    notice you have to confirm. The recordings are decoded in memory only and
+    never written to disk.
+  - Only use it with your own, private EchokrauTTS instance - not with servers of
+    other people or shared/public ones. Do not publish, stream, record or share
+    what it generates.
+  - "Build index for all voiced NPCs" picks the best clips once for every voiced
+    speaker in the game - also for NPCs you have never met. It shows the time
+    left, can be cancelled and continues where it stopped next time; after a game
+    patch only changed speakers are ranked again (the settings say how many).
+    "Check the best clips with Whisper" is more thorough, without it is much
+    faster.
+  - Without an index, "Rank the current NPC when a conversation starts" adds an
+    NPC on the fly: even its first line waits briefly (at most 4 seconds) for a
+    quick pick and then speaks with the game voice.
+  - If a character's voice actor changed during the story (e.g. Y'shtola in the
+    German version from 6.1), it speaks with the voice of the quest you are
+    playing - also when replaying in New Game+.
+  - "Edit Character" in the Voice Clip Manager: a "Game voice" field for special
+    cases ("-" = no game voice for this NPC).
+  - Lines made with a game voice stay on your PC: they are left out of .ekpack
+    exports and Google Drive uploads, and are marked "[Game voice]" in the Voice
+    Clip Manager. Switching the feature off offers to delete them.
+  - Needs EchokrauTTS with an engine that supports it (not AllTalk, not MOSS on
+    PyTorch); otherwise the settings say so and the voice pack speaks.
+
+[Voices] New EchokrauTTS engine: OmniVoice
+  The best-sounding EchokrauTTS engine so far: very close to the reference
+  voice and it rarely drops a word. It is now first in the engine list.
+
+  - Settings -> Backend -> EchokrauTTS -> TTS engine: "OmniVoice".
+  - Needs an NVIDIA graphics card with about 4 GB of free VRAM next to the
+    game. Speech starts once the whole line is generated (no streaming).
+  - "OmniVoice: diffusion steps": 16 is recommended (about 2 s until the line
+    starts on a fast card); 8 is about twice as fast but can drop words on
+    short lines; 32 is slowest and only marginally better. Changing it restarts
+    the engine, nothing is downloaded again. Below the choice the settings show
+    which value the running engine actually uses.
+  - Your own voice samples without a transcript are transcribed automatically
+    the first time they are used.
+
+[Voices] New EchokrauTTS engines: Qwen 0.6B and Qwen 1.7B
+  Two new voice engines that come very close to the reference voices, with the
+  first word heard after about a third of a second.
+
+  - Settings -> Backend -> EchokrauTTS -> TTS engine: "Qwen 0.6B" (about 4 GB of
+    free graphics memory next to the game) or "Qwen 1.7B" (sounds better, about
+    5 GB).
+  - Needs an NVIDIA graphics card; AMD with ROCm is experimental. Without a
+    suitable card the install stops with a clear message instead of downloading.
+  - Qwen keeps the graphics card busy while it speaks - if the game stutters,
+    switch back to XTTS.
+  - Option below the engine list: "calmer delivery".
+
+[Voices] New EchokrauTTS engine: Pocket TTS
+  A voice engine that runs on the processor, so the graphics card stays with
+  the game - and it sounds clearly better than MOSS.
+
+  - Settings -> Backend -> EchokrauTTS -> TTS engine: "Pocket TTS".
+  - One model per language: German, French, Italian, Spanish, Portuguese and
+    English. Japanese is not available: with a Japanese game client the entry
+    is greyed out ("not available in this game language").
+  - "Pocket TTS: model size": 24 layers (default, better sound) or 6 layers
+    (about twice as fast, sounds a little worse). German, Italian, Spanish and
+    Portuguese have both; French only has 24 layers, English only 6.
+  - "Pocket TTS: decoding steps": 4 is recommended; 1 is a little faster but
+    can add an echo now and then (24 layers only), 8 is slower. Each model size
+    remembers its own setting.
+
+[Voices] The new engines need an EchokrauTTS update
+  New installs get the latest EchokrauTTS right away. An existing local install
+  offers the update under Settings -> Backend -> "Check for updates"; until then
+  the new engines are listed as "(from wrapper version ...)" and cannot be
+  picked.
+
+[Voices] The engine list compares the engines
+  Every entry in the EchokrauTTS engine list now says how good the engine sounds
+  and what it needs, e.g. "Qwen 1.7B (Quality 5/5, GPU ~5 GB, high load)" or
+  "Pocket TTS (Quality 3/5, CPU, 4 cores)". The list is sorted from best to
+  simplest. The grades come from listening tests with German voices.
+
+[Install] EchokrauTTS only installs the engine you use
+  The local install used to download every engine and every model (about
+  18 GB). It now installs only the selected engine (and for F5 only your
+  language) - roughly 8 GB for one engine. Switching the engine downloads the
+  new one on the next start, which takes a few minutes once. Models of engines
+  you no longer use stay in <install folder>/echokrautts/models until you
+  delete them yourself.
+
+[Voices] Pick your own narrator voice
+  Narration and system text (the lines nobody speaks) can now use any voice.
+
+  - Voices tab -> Configure on a voice -> "Use as narrator voice".
+  - The voice acting as narrator is marked with "(Narrator)" in the voice list.
+  - Untick it to go back to the voice pack's Narrator.wav, if your voice pack
+    has one. The same happens by itself if your chosen voice is switched off.
+    The current voice pack has no Narrator.wav: there the narrator keeps the
+    voice it used last - pick another narrator voice to change it.
+  - Your pick takes effect on the next narrated line; already narrated lines keep
+    their saved audio until it is deleted or regenerated.
+
+==============================================================================
+IMPROVEMENTS
+==============================================================================
+
+[Voices] Repeated lines come back instantly
+  With EchokrauTTS, a line requested again within a few minutes is answered
+  from a short-lived cache instead of being generated again. "Generate" and
+  "Regenerate" in the Voice Clip Manager skip that cache and always produce a
+  fresh take.
+
+[Backend] EchokrauTTS shows only the options of the selected engine
+  The FP16 checkbox (XTTS), the Qwen option, the Pocket TTS model size /
+  decoding steps and the OmniVoice diffusion steps now only appear while their
+  engine is selected, in the Backend settings and in the first-time setup.
+
+[Backend] The EchokrauTTS version has its own line
+  The installed and the latest EchokrauTTS version now sit on their own line
+  under the Install button instead of being cut off next to the buttons,
+  in the Backend settings and in the first-time setup.
+
+[Backend] The Backend settings say why EchokrauTTS did not start
+  When the local EchokrauTTS ends before it is ready, the reason now appears in
+  red below the install path (e.g. "port already in use"), instead of the
+  button silently going back from "Starting..." to "Start".
+
+[Backend] Switching away from "Local TTS" stops the local engine
+  Choosing "Remote Server" or "Audio Files Only" in the Backend settings now
+  stops the local EchokrauTTS/AllTalk instance first, so it no longer keeps
+  graphics memory and a console window busy in the background.
+
+[Dialogue] Optional: sentences split across two dialogue boxes are read as one
+  When a box ends in the middle of a sentence, the voice now reads the rest of
+  that sentence along with it (taken from the game's next box) instead of
+  stopping mid-sentence, and the next box starts after it. This also covers
+  long lines the game spreads over several boxes, and a pause ("...") inside a
+  sentence no longer cuts it short. A box that holds only an already read
+  sentence end is skipped (with auto-advance on). Off by default:
+  Settings -> General -> "Join sentences split across dialogue boxes".
+
+[Community] Lines shown over several dialogue boxes are marked
+  When "Help complete the community dialogue database" is on, long lines that
+  the game spreads over several dialogue boxes are now marked as such. Nothing
+  else about what is shared changes.
+
+[Help] Self-test: check in the game that everything works
+  "/ektest" checks your setup in a few seconds without any quest progress:
+  character, game data, database, connection to the voice engine, voices, a
+  generated and played test sentence, and - if switched on - the sentence
+  joining and the game voices. The result is shown in chat and saved as a
+  report file; "/ektest all" adds three steps where you talk to an NPC, wait
+  for a speech bubble and write in /say. The same steps are also in Dalamud's
+  self-test window. The test sentence is not saved and leaves no entries behind.
+
+[Voice Clip Manager] Live dialogue comes first while generating in bulk
+  "Generate All Unsaved" no longer makes the NPC you are talking to wait: it
+  pauses while a line is generated or played and continues a moment later. With
+  EchokrauTTS a line that comes up during a clip takes over the engine right
+  away; the interrupted clip is generated again afterwards, never saved cut
+  short. The status bar shows "paused for live dialogue" meanwhile.
+
+[Voices] The voice list scrolls in one piece
+  The Voices tab shows all voices in one list you scroll through with the mouse
+  wheel or the scrollbar - no more pages. It opens faster and stays smooth with
+  many voices. The row under the mouse is highlighted, so you always see which
+  voice you are editing. The volume slider now shows the saved value exactly
+  (0.29 is 29, no longer 28).
+
+[UI] Every long list scrolls in one piece, a click shows the full text
+  Phonetics, Logs, the Voice Clip Manager and its clip window now work like the
+  voice list: one list you scroll with the mouse wheel or the scrollbar, no
+  more pages, and they stay smooth with thousands of entries.
+
+  - Logs and clip texts take one line each; click a log entry or a clip text to
+    read the whole line in its own small window.
+  - Logs: the filter checkboxes are always visible above the list, and "Always
+    jump to bottom" keeps the newest entry in view.
+  - Voice Clip Manager: all characters in one list; it loads in the background,
+    so the game no longer stutters while it fills, and it keeps updating after
+    you close and reopen it.
+  - Clip window: play and generate buttons are greyed out and do nothing while
+    they are not available (before, they only looked dimmed).
+
+==============================================================================
+BUG FIXES
+==============================================================================
+
+[Audio] No more game crash on 3D voice lines
+  With 3D audio on, a voiced chat line (and other 3D lines) could close the
+  game right away.
+
+[UI] Fewer crashes when Echokraut reloads with one of its windows open
+  Reloading or updating the plugin while, for example, the Configuration window
+  was open could crash the game a few seconds later. Echokraut now waits until
+  its windows are really closed before it unloads, where the game allows it.
+
+[Plugin] Echokraut keeps loading after many plugin reloads
+  After many reloads in one game session the plugin could fail to load at all.
+  Now it loads and only the affected part stays off (recognising voiced lines
+  or speech bubbles); the self-test check "Game hooks" names it, and a game
+  restart restores it.
+
+[Dialogue] Lip sync on the visible NPC, timed to the audio
+  In many quest scenes the NPC kept its mouth still while speaking. The mouth
+  now moves on the NPC you see and follows the audio instead of a length
+  guessed from the text: it starts when the voice becomes audible, pauses with
+  it and stops when it ends, also for long lines. The game's own short mouth
+  movement when a dialogue box opens waits until the voice starts; lines
+  Echokraut does not voice keep it. The same applies to battle dialogue and
+  speech bubbles, and a new line of the same NPC no longer stops the mouth of
+  the line still playing.
+
+[Dialogue] Clicking in an Echokraut window no longer skips the dialogue
+  Clicks in the Configuration, Game Data Tools, Voice Clip Manager and the two
+  edit popups reached the dialogue box underneath and advanced it - at every
+  HUD scale now fixed, also for the Configure-voice and Edit-character popups.
+
+[Dialogue] The voice dropdown in the in-dialogue options keeps up with changes
+  Voices you added or removed showed up only after a restart, and a voice you
+  changed for the NPC in the Voice Clip Manager still read as the old one. The
+  dropdown now follows both, and it always offers the voice the NPC is actually
+  assigned - even one the race/gender filter would hide.
+
+[Audio] No more garbled lines while the GPU generates
+  When the engine produces audio slower than it plays (XTTS on a modest GPU),
+  playback used to stutter its way through the line. Echokraut now waits for
+  the whole line in that case and plays it in one piece. Fast setups are
+  unaffected and still start early.
+
+[Install] Local EchokrauTTS install works on Linux
+  On Linux (XIVLauncher) the local install and start failed within a split
+  second. It now installs, starts, shows its progress and shuts the server
+  down when you stop it or close the game. The legacy AllTalk install is not
+  available on Linux and now says so instead of failing silently.
+
+[Install] EchokrauTTS installs and starts more reliably
+  - On Windows without Developer Mode, installing with the XTTS engine no
+    longer stops with "A required privilege is not held" (WinError 1314).
+  - After a fresh install the XTTS engine no longer stops right at startup
+    ("No such file or directory ... config.json").
+  - Starting the local install a second time while the first was still running
+    no longer leaves the EchokrauTTS folder locked ("Access is denied").
+
+[Backend] EchokrauTTS recovers by itself after a GPU error
+  After a "CUDA error: device-side assert triggered" the local EchokrauTTS
+  server kept running but failed every following line. It now restarts itself
+  (up to 3 times within 15 minutes); lines requested while it reloads are
+  skipped.
+
+[Backend] Stopping EchokrauTTS works in every state
+  - Reloading the plugin or switching the engine while EchokrauTTS was still
+    starting (e.g. downloading a model) could leave it running in the
+    background until the game closed, blocking the next start. It is now ended
+    in every state, also when an earlier session left it behind.
+  - Pressing Stop during "Starting..." no longer leaves "Failed: Object
+    reference not set..." as the install status.
+
+[Backend] Engine and server switches stop the right engine
+  - Switching between AllTalk and EchokrauTTS left the previous engine running,
+    so it kept its model in graphics memory.
+  - Switching from a local to a remote EchokrauTTS while the local one was still
+    running shut the remote server down instead of the local one.
+
+[Voice Clip Manager] Clips that could not be generated are reported
+  "Generate All Unsaved" counted a clip without a fitting voice as done. The
+  status bar now ends with a summary, e.g. "38 generated - 5 without a voice
+  (Thancred, ...)", and also says when the backend was not reachable or a
+  character has to be logged in. Generating a single clip shows its reason
+  there too.
+
+[UI] Lists are filled again after reopening a window
+  Closing and reopening the settings window left the lists under "Voices" and
+  "Phonetics" empty until you searched, and a reopened Voice Clip Manager
+  stayed empty until you clicked a tab.
+
+[UI] More texts in your game language
+  The install progress texts of the first-time setup, the red error line on the
+  Backend tab and the tabs on the Logs page ("General", "Dialogue", ...) were
+  English in every language. They now follow the game language (German,
+  French, Japanese).
+
+[Commands] /echokraut opens the Voice Clip Manager
+  /echokraut was not registered, so only /ek opened the Voice Clip Manager.
+  Both commands now open it (during the first-time setup both open the setup).
