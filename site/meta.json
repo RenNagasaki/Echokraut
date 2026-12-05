@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "type": "plugin",
+  "slug": "echokraut",
+  "name": "Echokraut",
+  "platforms": ["FFXIV"],
+  "license": "AGPL-3.0-or-later",
+  "links": {
+    "source": "https://github.com/RenNagasaki/Echokraut",
+    "issues": "https://github.com/RenNagasaki/Echokraut/issues",
+    "docs": "https://github.com/RenNagasaki/Echokraut/blob/main/GUIDE.md"
+  },
+  "internalName": "Echokraut",
+  "icon": "icon.png"
+}
