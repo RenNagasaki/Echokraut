@@ -1,0 +1,479 @@
+{
+  "version": 1,
+  "genericNames": [
+    "???"
+  ],
+  "ignoredTokens": [],
+  "characters": [
+    {
+      "id": "2nd-order-patriarch-za-da",
+      "displayName": "2nd Order Patriarch Za Da",
+      "npcIds": [],
+      "names": [
+        "2nd Order Patriarch Za Da"
+      ],
+      "tokens": [
+        "zada"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "ahewann",
+      "displayName": "Ahewann",
+      "npcIds": [],
+      "names": [
+        "Ahewann"
+      ],
+      "tokens": [
+        "awaheen"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "barbariccia",
+      "displayName": "Barbariccia",
+      "npcIds": [],
+      "names": [
+        "Barbariccia"
+      ],
+      "tokens": [
+        "windmonolith"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "biggs",
+      "displayName": "Biggs",
+      "npcIds": [],
+      "names": [
+        "Biggs"
+      ],
+      "tokens": [],
+      "contextNames": [],
+      "splits": [
+        {
+          "language": "DE",
+          "boundaryPatches": [
+            "05000"
+          ],
+          "comment": "Gordon Piedesack -> Thomas Dehler ab 5.0 (~2019-07-02); bestätigt; Token eindeutig (keine Zeilen 03007..05000), Messung schwach; https://spielestimmen.de/spiele/final-fantasy-xiv-online/"
+        }
+      ],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "cagnazzo",
+      "displayName": "Cagnazzo",
+      "npcIds": [],
+      "names": [
+        "Cagnazzo"
+      ],
+      "tokens": [
+        "watermonolith"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "count-edmont-de-fortemps",
+      "displayName": "Count Edmont De Fortemps",
+      "npcIds": [],
+      "names": [
+        "Count Edmont De Fortemps"
+      ],
+      "tokens": [
+        "edmont"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "elidibus",
+      "displayName": "Elidibus",
+      "npcIds": [],
+      "names": [
+        "Elidibus"
+      ],
+      "tokens": [
+        "dummyardbert"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "gaius",
+      "displayName": "Gaius",
+      "npcIds": [],
+      "names": [
+        "Gaius"
+      ],
+      "tokens": [
+        "shadowhunter"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "golbez",
+      "displayName": "Golbez",
+      "npcIds": [],
+      "names": [
+        "Golbez"
+      ],
+      "tokens": [
+        "blackknight"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "graha-tia",
+      "displayName": "G'raha Tia",
+      "npcIds": [],
+      "names": [
+        "G'raha Tia"
+      ],
+      "tokens": [
+        "mysteryvoice"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "hydaelyn",
+      "displayName": "Hydaelyn",
+      "npcIds": [],
+      "names": [
+        "Hydaelyn"
+      ],
+      "tokens": [],
+      "contextNames": [],
+      "splits": [
+        {
+          "language": "DE",
+          "boundaryPatches": [
+            "06000"
+          ],
+          "comment": "Sonngard Dressler -> Antje von der Ahe ab 6.0 (~2021-12-07); bestätigt; gemessen gap 0.36 (xtts); https://spielestimmen.de/spiele/final-fantasy-xiv-online/"
+        }
+      ],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "igeyorhm",
+      "displayName": "Igeyorhm",
+      "npcIds": [],
+      "names": [
+        "Igeyorhm"
+      ],
+      "tokens": [
+        "igeyohrm"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "ilberd",
+      "displayName": "Ilberd",
+      "npcIds": [],
+      "names": [
+        "Ilberd"
+      ],
+      "tokens": [
+        "ironmask"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "imperial-pilus-prior",
+      "displayName": "Imperial Pilus Prior",
+      "npcIds": [],
+      "names": [
+        "Imperial Pilus Prior"
+      ],
+      "tokens": [
+        "garleanleaderdoma"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "king-thordan",
+      "displayName": "King Thordan",
+      "npcIds": [],
+      "names": [
+        "King Thordan"
+      ],
+      "tokens": [
+        "thordan"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "lyse",
+      "displayName": "Lyse",
+      "npcIds": [],
+      "names": [
+        "Yda",
+        "Lyse"
+      ],
+      "tokens": [
+        "lysenarration"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": "in-game E2E 2026-12-06: Yda and Lyse resolve to lyse, yda, lysenarration in all four languages"
+    },
+    {
+      "id": "nanamo",
+      "displayName": "Nanamo",
+      "npcIds": [],
+      "names": [
+        "Nanamo Ul Namo",
+        "Nanamo"
+      ],
+      "tokens": [],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": "in-game E2E 2026-12-06: tokens nanamo + nanamoulnamo derived in all four languages"
+    },
+    {
+      "id": "pipin",
+      "displayName": "Pipin",
+      "npcIds": [],
+      "names": [
+        "Pipin"
+      ],
+      "tokens": [
+        "pippin"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "rubicante",
+      "displayName": "Rubicante",
+      "npcIds": [],
+      "names": [
+        "Rubicante"
+      ],
+      "tokens": [
+        "firemonolith"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "scarmiglione",
+      "displayName": "Scarmiglione",
+      "npcIds": [],
+      "names": [
+        "Scarmiglione"
+      ],
+      "tokens": [
+        "earthmonolith"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "sphene",
+      "displayName": "Sphene",
+      "npcIds": [],
+      "names": [
+        "Sphene"
+      ],
+      "tokens": [
+        "originalsphene",
+        "newsphene"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "the-endsinger",
+      "displayName": "The Endsinger",
+      "npcIds": [],
+      "names": [
+        "The Endsinger"
+      ],
+      "tokens": [
+        "endsinger"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "varshahn",
+      "displayName": "Varshahn",
+      "npcIds": [],
+      "names": [
+        "Varshahn"
+      ],
+      "tokens": [
+        "varshahnbig"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "venat",
+      "displayName": "Venat",
+      "npcIds": [],
+      "names": [
+        "Venat"
+      ],
+      "tokens": [
+        "venas"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "vira-battlemaid",
+      "displayName": "Vira Battlemaid",
+      "npcIds": [],
+      "names": [
+        "Vira Battlemaid"
+      ],
+      "tokens": [
+        "virasoldier"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "vrtra",
+      "displayName": "Vrtra",
+      "npcIds": [],
+      "names": [
+        "Vrtra"
+      ],
+      "tokens": [
+        "vritra"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "worldly-affairs-official",
+      "displayName": "Worldly Affairs Official",
+      "npcIds": [],
+      "names": [
+        "Worldly Affairs Official"
+      ],
+      "tokens": [
+        "immigrationcontrolstaff"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "ysayle",
+      "displayName": "Ysayle",
+      "npcIds": [],
+      "names": [
+        "Ysayle"
+      ],
+      "tokens": [
+        "iceheart"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "yshtola",
+      "displayName": "Y'shtola",
+      "npcIds": [],
+      "names": [
+        "Y'shtola"
+      ],
+      "tokens": [],
+      "contextNames": [],
+      "splits": [
+        {
+          "language": "DE",
+          "boundaryPatches": [
+            "06100"
+          ],
+          "comment": "Annette Schreier -> Birge Tetzner ab 6.1 (~2022-04-12); bestätigt; gemessen gap 0.65 (xtts); https://spielestimmen.de/spiele/final-fantasy-xiv-online/"
+        }
+      ],
+      "disabled": false,
+      "comment": ""
+    },
+    {
+      "id": "zenos",
+      "displayName": "Zenos",
+      "npcIds": [],
+      "names": [
+        "Zenos",
+        "Zenos yae Galvus"
+      ],
+      "tokens": [
+        "zenos"
+      ],
+      "contextNames": [],
+      "splits": [],
+      "disabled": false,
+      "comment": "token zenos explicit: no automatic owner (first name shared); in-game E2E 2026-12-06, all four languages"
+    }
+  ]
+}

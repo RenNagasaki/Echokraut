@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "repository": "RenNagasaki/Echokraut",
+  "description": "FFXIV Dalamud plugin that gives NPC dialogue a voice, using self-hosted TTS services.",
+  "topics": [
+    "ffxiv",
+    "final-fantasy-xiv",
+    "dalamud",
+    "dalamud-plugin",
+    "tts",
+    "text-to-speech",
+    "csharp"
+  ]
+}
