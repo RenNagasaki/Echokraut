@@ -1,0 +1,262 @@
+# Datenschutz-Gate vor dem GitHub-Mirror (Vorlage und Einrichtung: private/claude
+# › tools/ci/privacy-gate.gitlab-ci.yml).
+include:
+  - project: private/claude
+    file: tools/ci/privacy-gate.gitlab-ci.yml
+  - project: private/claude
+    file: tools/ci/site-check.gitlab-ci.yml
+  - project: private/claude
+    file: tools/ci/github-about.gitlab-ci.yml
+
+stages:
+  - security
+  - analysis
+  - privacy
+  - mirror
+  - release
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
+# Secret scan (gitleaks). Runs FIRST, on every branch. If it finds a secret the
+# pipeline stops before the `mirror` stage, so a leaked credential never reaches the
+# public GitHub mirror. Complements the local Claude Code hook (claude-secret-guard.js),
+# which only guards commits made through Claude Code on a contributor's machine — this
+# covers every push and every contributor. Scans this repo's git history; submodule
+# file contents live in their own repos and are out of scope (GIT_SUBMODULE_STRATEGY:
+# none here overrides the recursive default).
+gitleaks:
+  stage: security
+  image: alpine:latest
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+    # Bump when a newer gitleaks release is out. If the download 404s, this is the line to fix.
+    GITLEAKS_VERSION: "8.21.2"
+  before_script:
+    # git is NOT in alpine:latest, but `gitleaks detect` shells out to it to walk the
+    # history — without it the job dies with `could not create Git cmd`.
+    - apk add --no-cache curl tar git
+    - curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+    - tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+  script:
+    - gitleaks detect --source . --config .gitleaks.toml --redact --verbose --exit-code 1
+
+sonarqube:
+  stage: analysis
+  # Analysis is advisory: an outage of the SonarQube server must not hold back the
+  # privacy gate and the GitHub mirror (later stages are skipped after a failed job).
+  allow_failure: true
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH
+  before_script:
+    - apt-get update && apt-get install -y unzip
+    - curl -L https://goatcorp.github.io/dalamud-distrib/latest.zip -o /tmp/dalamud.zip
+    - mkdir -p /tmp/dalamud && unzip -o /tmp/dalamud.zip -d /tmp/dalamud
+    - export DALAMUD_HOME=/tmp/dalamud
+  script:
+    - cp Echokraut/Services/DriveAuthProvider.Secrets.cs.example Echokraut/Services/DriveAuthProvider.Secrets.cs
+    - dotnet tool install --global dotnet-sonarscanner
+    - export PATH="$PATH:$HOME/.dotnet/tools"
+    - dotnet sonarscanner begin /key:"$SONAR_PROJECT_KEY" /d:sonar.host.url="$SONAR_HOST_URL" /d:sonar.token="$SONAR_TOKEN" /d:sonar.exclusions="OtterGui/**,KamiToolKit/**,Echotools/**,EchokrautLocalInstaller/**"
+    - dotnet build
+    - dotnet test --no-build --filter "Category!=Live"
+    - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+# Datenschutz-Gate: laeuft genau dann, wenn gespiegelt wird (rules wie mirror-to-github),
+# und bricht den Mirror bei einem Verweis auf Person/Infrastruktur ab.
+privacy-gate:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_TAG
+  variables:
+    PRIVACY_SCAN_MODE: tree
+
+mirror-to-github:
+  stage: mirror
+  image: alpine/git:latest
+  # Snapshot mirror: GitHub only ever sees the CURRENT state of main as a single
+  # parentless commit — no development history. Every push replaces that commit.
+  #
+  # Scope, so nobody expects more than this delivers:
+  #   * Only `main` and tag pipelines mirror. Feature branches stay on GitLab.
+  #     Branches already present on GitHub from the old full mirror are left alone
+  #     (deleting them is a manual, deliberate act).
+  #   * The 145 pre-existing tags still point at the OLD full history, so that
+  #     history remains reachable on GitHub through them. This job makes future
+  #     pushes history-free; it does not retroactively unpublish anything.
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_TAG
+  variables:
+    # Submodule *contents* are irrelevant here — the snapshot commit reuses the
+    # checked-out tree, and submodules live in the index as gitlinks either way.
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - git config --global user.email "ci@example.org"
+    - git config --global user.name "Echokraut CI"
+    # --orphan keeps the index, so committing right away reproduces the exact tree
+    # of this pipeline's commit with no parent. No `git add` (that would fight the
+    # empty, un-cloned submodule directories).
+    - git checkout --orphan snapshot
+    - git commit -q -m "Echokraut ${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}"
+    # Target path is hardcoded — the GitHub repo lives under RenNagasaki, but ${GITHUB_USER}
+    # is the CI auth identity and may differ. Using ${GITHUB_USER} on both sides routed the
+    # push to the wrong repo and triggered 403s.
+    - git remote add github "https://${GITHUB_USER}:${GITHUB_PAT}@github.com/RenNagasaki/Echokraut.git"
+    # Force is inherent to the design: each snapshot is unrelated to the last.
+    - if [ -n "$CI_COMMIT_BRANCH" ]; then git push github snapshot:main --force; fi
+    # Tag pipelines: repoint the tag at the snapshot so a release never drags the
+    # full history back onto GitHub. Push stays NON-force, preserving the old rule
+    # that an existing GitHub tag (e.g. one cut via the Release UI) is never
+    # silently overwritten — a collision has to be resolved by hand.
+    - if [ -n "$CI_COMMIT_TAG" ]; then git tag -f "$CI_COMMIT_TAG" && git push github "refs/tags/$CI_COMMIT_TAG"; fi
+
+# Release pipeline (docs/claude/release-pipeline.md). Plugin tags only; ELI-*/EK-* tags
+# never match the four-number pattern.
+release-build:
+  stage: release
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  # Starts with the tag pipeline instead of after the mirror; github-release needs both.
+  needs: []
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  before_script:
+    - apt-get update && apt-get install -y unzip
+    - curl -fL https://goatcorp.github.io/dalamud-distrib/latest.zip -o /tmp/dalamud.zip
+    - mkdir -p /tmp/dalamud && unzip -o /tmp/dalamud.zip -d /tmp/dalamud
+    - export DALAMUD_HOME=/tmp/dalamud
+    - sha256sum /tmp/dalamud.zip
+    - |
+      pwsh -NoProfile -Command '$v = (Get-Item /tmp/dalamud/Dalamud.dll).VersionInfo; "Dalamud " + $v.FileVersion + " (" + $v.ProductVersion + ")"' || echo "Dalamud version not readable"
+  script:
+    - |
+      if [ ! -f "$DRIVE_AUTH_SECRETS_CS" ]; then
+        echo "ERROR: CI variable DRIVE_AUTH_SECRETS_CS (type File) is missing; a release never builds with the .example Drive secrets."
+        exit 1
+      fi
+    - cp "$DRIVE_AUTH_SECRETS_CS" Echokraut/Services/DriveAuthProvider.Secrets.cs
+    - dotnet build Echokraut.sln -c Release
+    - dotnet test Echokraut.sln -c Release --no-build --filter "Category!=Live"
+    - dotnet publish Echokraut.ReleaseTool -c Release -o tool
+    - >-
+      dotnet tool/Echokraut.ReleaseTool.dll check-inputs
+      --tag "$CI_COMMIT_TAG"
+      --csproj Echokraut/Echokraut.csproj
+      --changelogs Echokraut/Resources/Changelogs
+      --checklist Testing/checklist.json
+      --manifest Echokraut/bin/x64/Release/Echokraut/Echokraut.json
+      --zip Echokraut/bin/x64/Release/Echokraut/latest.zip
+      --env-out release.env
+  artifacts:
+    expire_in: 30 days
+    paths:
+      - Echokraut/bin/x64/Release/Echokraut/latest.zip
+      - tool/
+    reports:
+      dotenv: release.env
+
+# Shell helpers for the pluginmaster clone, shared by github-release and pluginmaster-promote.
+# pm_publish runs an edit command, commits and pushes; a rejected push clones again and redoes it once.
+.pluginmaster-git:
+  script:
+    - |
+      pm_clone() {
+        rm -rf pm
+        git clone -q --depth 1 --branch master "${CI_SERVER_PROTOCOL}://oauth2:${MYDALAMUDPLUGINS_TOKEN}@${CI_SERVER_HOST}:${CI_SERVER_PORT}/${PLUGINMASTER_PROJECT}.git" pm
+        git -C pm config user.name "Echokraut CI"
+        git -C pm config user.email "ci@example.org"
+      }
+      pm_commit_push() {
+        if [ -z "$(git -C pm status --porcelain)" ]; then
+          echo "pluginmaster unchanged, nothing to push"
+          return 0
+        fi
+        git -C pm add -A && git -C pm commit -q -m "$1" && git -C pm push -q origin HEAD:master
+      }
+      pm_publish() {
+        pm_msg="$1"
+        shift
+        pm_rc=0
+        "$@" || pm_rc=$?
+        if ! pm_commit_push "$pm_msg"; then
+          echo "pluginmaster push rejected; cloning again and retrying once"
+          pm_clone
+          pm_rc=0
+          "$@" || pm_rc=$?
+          pm_commit_push "$pm_msg"
+        fi
+        return "$pm_rc"
+      }
+
+github-release:
+  stage: release
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/
+      when: manual
+  # A manual job from rules defaults to allow_failure false and would hold the tag pipeline
+  # and its .post jobs (site-check, update-website) until someone starts it.
+  allow_failure: true
+  needs: [release-build, mirror-to-github]
+  resource_group: pluginmaster
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - test -n "$RELEASE_ALLOWED_USER" && test "$GITLAB_USER_LOGIN" = "$RELEASE_ALLOWED_USER" || { echo "this job may only be started by the release owner"; exit 1; }
+    - |
+      if [ -z "$RELEASE_API_LEVEL" ]; then
+        echo "ERROR: RELEASE_API_LEVEL is empty; the release.env report of release-build is missing."
+        exit 1
+      fi
+    - !reference [.pluginmaster-git, script]
+    - pm_clone
+    - git -C pm push --dry-run origin HEAD:master
+    - DOWNLOAD_URL="$(dotnet tool/Echokraut.ReleaseTool.dll github-release --about .github/about.json --tag "$CI_COMMIT_TAG" --print-download-url)"
+    - >-
+      dotnet tool/Echokraut.ReleaseTool.dll pluginmaster-beta
+      --pluginmaster pm/pluginmaster.json --rollout-dir pm/rollout --plugin Echokraut
+      --tag "$CI_COMMIT_TAG" --api-level "$RELEASE_API_LEVEL" --download-url "$DOWNLOAD_URL"
+      --dry-run
+    - >-
+      dotnet tool/Echokraut.ReleaseTool.dll github-release
+      --about .github/about.json --tag "$CI_COMMIT_TAG"
+      --zip Echokraut/bin/x64/Release/Echokraut/latest.zip
+      --changelogs Echokraut/Resources/Changelogs
+    - >-
+      pm_publish "Echokraut $CI_COMMIT_TAG: testing channel"
+      dotnet tool/Echokraut.ReleaseTool.dll pluginmaster-beta
+      --pluginmaster pm/pluginmaster.json --rollout-dir pm/rollout --plugin Echokraut
+      --tag "$CI_COMMIT_TAG" --api-level "$RELEASE_API_LEVEL" --download-url "$DOWNLOAD_URL"
+
+pluginmaster-promote:
+  stage: release
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $PLUGINMASTER_PROMOTE == "1"
+  needs: []
+  resource_group: pluginmaster
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - test -n "$RELEASE_ALLOWED_USER" && test "$GITLAB_USER_LOGIN" = "$RELEASE_ALLOWED_USER" || { echo "this job may only be started by the release owner"; exit 1; }
+    - dotnet publish Echokraut.ReleaseTool -c Release -o tool
+    - !reference [.pluginmaster-git, script]
+    - pm_clone
+    - git -C pm push --dry-run origin HEAD:master
+    - >-
+      pm_publish "Promote testing to stable"
+      dotnet tool/Echokraut.ReleaseTool.dll pluginmaster-promote
+      --pluginmaster pm/pluginmaster.json --rollout-dir pm/rollout --min-age-days 3
